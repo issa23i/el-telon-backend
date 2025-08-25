@@ -10,14 +10,14 @@ router.post("/", async (req, res) => {
       transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
         port: parseInt(process.env.SMTP_PORT, 10),
-        secure: parseInt(process.env.SMTP_PORT, 10) === 465, // true para 465, false para 587
+        secure: parseInt(process.env.SMTP_PORT, 10) === 465,
         auth: {
           user: process.env.SMTP_USER,
           pass: process.env.SMTP_PASS,
         },
       });
     } else {
-      // Configuración para desarrollo con Ethereal
+      //Usando configuración de desarrollo (Ethereal)
       const testAccount = await nodemailer.createTestAccount();
       transporter = nodemailer.createTransport({
         host: "smtp.ethereal.email",
@@ -30,9 +30,9 @@ router.post("/", async (req, res) => {
       });
     }
 
-    // Enviar el correo
+    // Enviando correo
     const info = await transporter.sendMail({
-      from: '"Web El Telón" <no-reply@eltelon.es>',
+      from: '"Web El Telón" <secretaria@eltelon.es>',
       to: "info@eltelon.es",
       subject: "Nuevo mensaje desde el formulario",
       html: `
@@ -44,15 +44,8 @@ router.post("/", async (req, res) => {
       `,
     });
 
-    // Respuesta
-    if (process.env.NODE_ENV === "production") {
-      res.json({ ok: true, message: "Correo enviado correctamente" });
-    } else {
-      // En desarrollo, devolvemos también el enlace de vista previa
-      const previewUrl = nodemailer.getTestMessageUrl(info);
-      console.log("Vista previa del mensaje:", previewUrl);
-      res.json({ ok: true, previewUrl });
-    }
+    console.log("Correo enviado:", info);
+    res.json({ ok: true, message: "Correo enviado correctamente" });
   } catch (error) {
     console.error("Error enviando correo:", error);
     res.status(500).json({ ok: false, error: "Error enviando correo" });
